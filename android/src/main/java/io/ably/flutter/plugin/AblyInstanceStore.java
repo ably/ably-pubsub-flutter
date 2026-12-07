@@ -31,7 +31,7 @@ class AblyInstanceStore {
     // It may be simpler to go back to HashMap because this is an unmeasured memory optimisation.
     // > the Hashmap and the SparseArray are very similar for data structure sizes under 1,000
     private final LongSparseArray<PubSubRealtimeClient> realtimeInstances = new LongSparseArray<>();
-    private final LongSparseArray<AsyncPaginatedResult<Object>> paginatedResults = new LongSparseArray<>();
+    private final LongSparseArray<AsyncPaginatedResult<?>> paginatedResults = new LongSparseArray<>();
     private final AtomicLong nextHandle = new AtomicLong(1);
 
     static synchronized AblyInstanceStore getInstance() {
@@ -116,7 +116,7 @@ class AblyInstanceStore {
                 .get(channelName).push;
     }
 
-    synchronized long setPaginatedResult(AsyncPaginatedResult result, Integer handle) {
+    synchronized long setPaginatedResult(AsyncPaginatedResult<?> result, Integer handle) {
         long longHandle;
         if (handle == null) {
             longHandle = nextHandle.getAndIncrement();
@@ -127,7 +127,7 @@ class AblyInstanceStore {
         return longHandle;
     }
 
-    synchronized AsyncPaginatedResult<Object> getPaginatedResult(long handle) {
+    synchronized AsyncPaginatedResult<?> getPaginatedResult(long handle) {
         return paginatedResults.get(handle);
     }
 

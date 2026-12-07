@@ -130,10 +130,10 @@ public class AblyEventStreamHandler implements EventChannel.StreamHandler {
   @Override
   public void onListen(Object object, EventChannel.EventSink uiThreadEventSink) {
     MainThreadEventSink eventSink = new MainThreadEventSink(uiThreadEventSink);
-    final AblyFlutterMessage<AblyEventMessage<Object>> ablyMessage = (AblyFlutterMessage<AblyEventMessage<Object>>) object;
-    final AblyEventMessage<Object> eventMessage = ablyMessage.message;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) object;
+    final AblyEventMessage<?> eventMessage = (AblyEventMessage<?>) ablyMessage.message;
     final String eventName = eventMessage.eventName;
-    final Map<String, Object> eventPayload = (eventMessage.message == null) ? null : (Map<String, Object>) eventMessage.message;
+    final Map<?, ?> eventPayload = (Map<?, ?>) eventMessage.message;
     try {
       switch (eventName) {
         case PlatformConstants.PlatformMethod.onRealtimeConnectionStateChanged:
@@ -190,10 +190,10 @@ public class AblyEventStreamHandler implements EventChannel.StreamHandler {
       Log.w(TAG, "onCancel cannot decode null");
       return;
     }
-    final AblyFlutterMessage<AblyEventMessage<Object>> ablyMessage = (AblyFlutterMessage<AblyEventMessage<Object>>) object;
-    final AblyEventMessage<Object> eventMessage = ablyMessage.message;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) object;
+    final AblyEventMessage<?> eventMessage = (AblyEventMessage<?>) ablyMessage.message;
     final String eventName = eventMessage.eventName;
-    final Map<String, Object> eventPayload = (eventMessage.message == null) ? null : (Map<String, Object>) eventMessage.message;
+    final Map<?, ?> eventPayload = (Map<?, ?>) eventMessage.message;
     switch (eventName) {
       case PlatformConstants.PlatformMethod.onRealtimeConnectionStateChanged:
         instanceStore.getRealtime(ablyMessage.handle).connection.off(connectionStateListener);

@@ -55,14 +55,14 @@ public class AblyMessageCodec extends StandardMessageCodec {
     }
 
     interface CodecDecoder<T> {
-        T decode(Map<String, Object> jsonMap);
+        T decode(Map<?, ?> jsonMap);
     }
 
-    private static class CodecPair<T> {
-        final CodecEncoder<T> encoder;
-        final CodecDecoder<T> decoder;
+    private static class CodecPair {
+        final CodecEncoder<Object> encoder;
+        final CodecDecoder<?> decoder;
 
-        CodecPair(CodecEncoder<T> encoder, CodecDecoder<T> decoder) {
+        CodecPair(CodecEncoder<Object> encoder, CodecDecoder<?> decoder) {
             this.encoder = encoder;
             this.decoder = decoder;
         }
@@ -71,15 +71,19 @@ public class AblyMessageCodec extends StandardMessageCodec {
             if (this.encoder == null) {
                 throw SerializationException.forEncoder(value.getClass());
             }
-            return this.encoder.encode((T) value);
+            return this.encoder.encode(value);
         }
 
-        T decode(Map<String, Object> jsonMap) {
+        Object decode(Map<?, ?> jsonMap) {
             if (this.decoder == null) {
                 throw SerializationException.forDecoder(jsonMap);
             }
             return this.decoder.decode(jsonMap);
         }
+    }
+
+    private static <T> CodecPair codec(Class<T> type, CodecEncoder<? super T> encoder, CodecDecoder<? extends T> decoder) {
+        return new CodecPair(value -> encoder.encode(type.cast(value)), decoder);
     }
 
     private Map<Byte, CodecPair> codecMap;
@@ -97,51 +101,51 @@ public class AblyMessageCodec extends StandardMessageCodec {
         codecMap = new HashMap<Byte, CodecPair>() {
             {
                 put(PlatformConstants.CodecTypes.ablyMessage,
-                        new CodecPair<>(self::encodeAblyFlutterMessage, self::decodeAblyFlutterMessage));
+                        codec(AblyFlutterMessage.class, self::encodeAblyFlutterMessage, self::decodeAblyFlutterMessage));
                 put(PlatformConstants.CodecTypes.ablyEventMessage,
-                        new CodecPair<>(null, self::decodeAblyFlutterEventMessage));
+                        new CodecPair(null, self::decodeAblyFlutterEventMessage));
                 put(PlatformConstants.CodecTypes.clientOptions,
-                        new CodecPair<>(null, self::decodeClientOptions));
+                        new CodecPair(null, self::decodeClientOptions));
                 put(PlatformConstants.CodecTypes.authOptions,
-                        new CodecPair<>(null, self::decodeAuthOptions));
+                        new CodecPair(null, self::decodeAuthOptions));
                 put(PlatformConstants.CodecTypes.tokenParams,
-                        new CodecPair<>(self::encodeTokenParams, self::decodeTokenParams));
+                        codec(Auth.TokenParams.class, self::encodeTokenParams, self::decodeTokenParams));
                 put(PlatformConstants.CodecTypes.tokenDetails,
-                        new CodecPair<>(self::encodeTokenDetails, self::decodeTokenDetails));
+                        codec(TokenDetails.class, self::encodeTokenDetails, self::decodeTokenDetails));
                 put(PlatformConstants.CodecTypes.tokenRequest,
-                        new CodecPair<>(self::encodeTokenRequest, self::decodeTokenRequest));
+                        codec(Auth.TokenRequest.class, self::encodeTokenRequest, self::decodeTokenRequest));
                 put(PlatformConstants.CodecTypes.realtimeChannelOptions,
-                        new CodecPair<>(null, self::decodeRealtimeChannelOptions));
+                        new CodecPair(null, self::decodeRealtimeChannelOptions));
                 put(PlatformConstants.CodecTypes.paginatedResult,
-                        new CodecPair<>(self::encodePaginatedResult, null));
+                        codec(AsyncPaginatedResult.class, self::encodePaginatedResult, null));
                 put(PlatformConstants.CodecTypes.realtimeHistoryParams,
-                        new CodecPair<>(null, self::decodeRealtimeHistoryParams));
+                        new CodecPair(null, self::decodeRealtimeHistoryParams));
                 put(PlatformConstants.CodecTypes.realtimePresenceParams,
-                        new CodecPair<>(null, self::decodeRealtimePresenceParams));
+                        new CodecPair(null, self::decodeRealtimePresenceParams));
                 put(PlatformConstants.CodecTypes.errorInfo,
-                        new CodecPair<>(self::encodeErrorInfo, null));
+                        codec(ErrorInfo.class, self::encodeErrorInfo, null));
                 put(PlatformConstants.CodecTypes.messageData,
-                        new CodecPair<>(null, self::decodeChannelMessageData));
+                        new CodecPair(null, self::decodeChannelMessageData));
                 put(PlatformConstants.CodecTypes.messageExtras,
-                        new CodecPair<>(self::encodeChannelMessageExtras, self::decodeChannelMessageExtras));
+                        codec(MessageExtras.class, self::encodeChannelMessageExtras, self::decodeChannelMessageExtras));
                 put(PlatformConstants.CodecTypes.message,
-                        new CodecPair<>(self::encodeChannelMessage, self::decodeChannelMessage));
+                        codec(Message.class, self::encodeChannelMessage, self::decodeChannelMessage));
                 put(PlatformConstants.CodecTypes.presenceMessage,
-                        new CodecPair<>(self::encodePresenceMessage, null));
+                        codec(PresenceMessage.class, self::encodePresenceMessage, null));
                 put(PlatformConstants.CodecTypes.connectionStateChange,
-                        new CodecPair<>(self::encodeConnectionStateChange, null));
+                        codec(EnrichedConnectionStateChange.class, self::encodeConnectionStateChange, null));
                 put(PlatformConstants.CodecTypes.channelStateChange,
-                        new CodecPair<>(self::encodeChannelStateChange, null));
+                        codec(ChannelStateListener.ChannelStateChange.class, self::encodeChannelStateChange, null));
                 put(PlatformConstants.CodecTypes.deviceDetails,
-                        new CodecPair<>(self::encodeDeviceDetails, null));
+                        codec(DeviceDetails.class, self::encodeDeviceDetails, null));
                 put(PlatformConstants.CodecTypes.localDevice,
-                        new CodecPair<>(self::encodeLocalDevice, null));
+                        codec(LocalDevice.class, self::encodeLocalDevice, null));
                 put(PlatformConstants.CodecTypes.pushChannelSubscription,
-                        new CodecPair<>(self::encodePushChannelSubscription, null));
+                        codec(Push.ChannelSubscription.class, self::encodePushChannelSubscription, null));
                 put(PlatformConstants.CodecTypes.remoteMessage,
-                        new CodecPair<>(self::encodeRemoteMessage, null));
+                        codec(RemoteMessage.class, self::encodeRemoteMessage, null));
                 put(PlatformConstants.CodecTypes.cipherParams,
-                        new CodecPair<>(self::encodeCipherParams, self::decodeCipherParams));
+                        codec(Crypto.CipherParams.class, self::encodeCipherParams, self::decodeCipherParams));
             }
         };
     }
@@ -150,13 +154,13 @@ public class AblyMessageCodec extends StandardMessageCodec {
     protected Object readValueOfType(final byte type, final ByteBuffer buffer) {
         CodecPair pair = codecMap.get(type);
         if (pair != null) {
-            Map<String, Object> jsonMap = (Map<String, Object>) readValue(buffer);
+            Map<?, ?> jsonMap = (Map<?, ?>) readValue(buffer);
             return pair.decode(jsonMap);
         }
         return super.readValueOfType(type, buffer);
     }
 
-    private void readValueFromJson(Map<String, Object> jsonMap, String key, final Consumer<Object> consumer) {
+    private void readValueFromJson(Map<?, ?> jsonMap, String key, final Consumer<Object> consumer) {
         final Object object = jsonMap.get(key);
         if (null != object) {
             consumer.accept(object);
@@ -262,32 +266,32 @@ public class AblyMessageCodec extends StandardMessageCodec {
         return (Long) object; // will java.lang.ClassCastException if object is not a Long
     }
 
-    private AblyFlutterMessage decodeAblyFlutterMessage(Map<String, Object> jsonMap) {
+    private AblyFlutterMessage<?> decodeAblyFlutterMessage(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         final Long handle = readValueAsLong(jsonMap.get(PlatformConstants.TxAblyMessage.registrationHandle));
         final Object messageType = jsonMap.get(PlatformConstants.TxAblyMessage.type);
         final Integer type = (messageType == null) ? null : Integer.parseInt(messageType.toString());
         Object message = jsonMap.get(PlatformConstants.TxAblyMessage.message);
         if (type != null) {
-            message = codecMap.get((byte) (int) type).decode((Map<String, Object>) message);
+            message = codecMap.get((byte) (int) type).decode((Map<?, ?>) message);
         }
         return new AblyFlutterMessage<>(message, handle);
     }
 
-    private AblyEventMessage decodeAblyFlutterEventMessage(Map<String, Object> jsonMap) {
+    private AblyEventMessage<?> decodeAblyFlutterEventMessage(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         final String eventName = (String) jsonMap.get(PlatformConstants.TxAblyEventMessage.eventName);
         final Object messageType = jsonMap.get(PlatformConstants.TxAblyEventMessage.type);
         final Integer type = (messageType == null) ? null : Integer.parseInt(messageType.toString());
         Object message = jsonMap.get(PlatformConstants.TxAblyEventMessage.message);
         if (type != null) {
-            message = codecMap.get((byte) (int) type).decode((Map<String, Object>) message);
+            message = codecMap.get((byte) (int) type).decode((Map<?, ?>) message);
         }
         return new AblyEventMessage<>(eventName, message);
     }
 
 
-    private Auth.AuthOptions decodeAuthOptions(Map<String, Object> jsonMap) {
+    private Auth.AuthOptions decodeAuthOptions(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         final Auth.AuthOptions authOptions = new Auth.AuthOptions();
 
@@ -295,12 +299,12 @@ public class AblyMessageCodec extends StandardMessageCodec {
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.authUrl, value -> authOptions.authUrl = (String) value);
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.authMethod, v -> authOptions.authMethod = (String) v);
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.key, v -> authOptions.key = (String) v);
-        readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.tokenDetails, v -> authOptions.tokenDetails = decodeTokenDetails((Map<String, Object>) v));
+        readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.tokenDetails, v -> authOptions.tokenDetails = decodeTokenDetails((Map<?, ?>) v));
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.authHeaders, value -> {
-            authOptions.authHeaders = mapToParams((HashMap<String, String>) value);
+            authOptions.authHeaders = mapToParams((HashMap<?, ?>) value);
         });
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.authParams, value -> {
-            authOptions.authParams = mapToParams((HashMap<String, String>) value);
+            authOptions.authParams = mapToParams((HashMap<?, ?>) value);
         });
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.queryTime, v -> authOptions.queryTime = (Boolean) v);
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.useTokenAuth, v -> authOptions.useTokenAuth = (Boolean) v);
@@ -308,7 +312,7 @@ public class AblyMessageCodec extends StandardMessageCodec {
         return authOptions;
     }
 
-    private PlatformClientOptions decodeClientOptions(Map<String, Object> jsonMap) {
+    private PlatformClientOptions decodeClientOptions(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         final ClientOptions clientOptions = new ClientOptions();
 
@@ -316,12 +320,12 @@ public class AblyMessageCodec extends StandardMessageCodec {
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.authUrl, value -> clientOptions.authUrl = (String) value);
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.authMethod, v -> clientOptions.authMethod = (String) v);
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.key, v -> clientOptions.key = (String) v);
-        readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.tokenDetails, v -> clientOptions.tokenDetails = decodeTokenDetails((Map<String, Object>) v));
+        readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.tokenDetails, v -> clientOptions.tokenDetails = decodeTokenDetails((Map<?, ?>) v));
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.authHeaders, value -> {
-            clientOptions.authHeaders = mapToParams((HashMap<String, String>) value);
+            clientOptions.authHeaders = mapToParams((HashMap<?, ?>) value);
         });
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.authParams, value -> {
-            clientOptions.authParams = mapToParams((HashMap<String, String>) value);
+            clientOptions.authParams = mapToParams((HashMap<?, ?>) value);
         });
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.queryTime, v -> clientOptions.queryTime = (Boolean) v);
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.useTokenAuth, v -> clientOptions.useTokenAuth = (Boolean) v);
@@ -347,12 +351,12 @@ public class AblyMessageCodec extends StandardMessageCodec {
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.realtimeRequestTimeout, v -> clientOptions.realtimeRequestTimeout = readValueAsLong(v));
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.fallbackHosts, v -> clientOptions.fallbackHosts = Arrays.copyOf(((ArrayList<?>)v).toArray(), ((ArrayList<?>)v).size(), String[].class));
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.fallbackRetryTimeout, v -> clientOptions.fallbackRetryTimeout = readValueAsLong(v));
-        readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.defaultTokenParams, v -> clientOptions.defaultTokenParams = decodeTokenParams((Map<String, Object>) v));
+        readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.defaultTokenParams, v -> clientOptions.defaultTokenParams = decodeTokenParams((Map<?, ?>) v));
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.disconnectedRetryTimeout, v -> clientOptions.disconnectedRetryTimeout = (Integer) v);
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.suspendedRetryTimeout, v -> clientOptions.suspendedRetryTimeout = (Integer) v);
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.httpMaxRetryDuration, v -> clientOptions.httpMaxRetryDuration = (Integer) v);
         readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.channelRetryTimeout, v -> clientOptions.channelRetryTimeout = (Integer) v);
-        readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.transportParams, v -> clientOptions.transportParams = decodeTransportParams((Map<String, String>) v));
+        readValueFromJson(jsonMap, PlatformConstants.TxClientOptions.transportParams, v -> clientOptions.transportParams = decodeTransportParams((Map<?, ?>) v));
 
         clientOptions.agents = new HashMap<String, String>() {{
             put("ably-flutter", BuildConfig.FLUTTER_PACKAGE_PLUGIN_VERSION);
@@ -364,13 +368,12 @@ public class AblyMessageCodec extends StandardMessageCodec {
     }
 
     @NonNull
-    private Param[] mapToParams(HashMap<String, String> value) {
-        final HashMap<String, String> paramMap = value;
+    private Param[] mapToParams(HashMap<?, ?> paramMap) {
         final Param[] params = new Param[paramMap.size()];
 
         int index = 0;
-        for (final String key : paramMap.keySet()) {
-            params[index++] = new Param(key, paramMap.get(key));
+        for (final Object key : paramMap.keySet()) {
+            params[index++] = new Param((String) key, (String) paramMap.get(key));
         }
         return params;
     }
@@ -395,7 +398,7 @@ public class AblyMessageCodec extends StandardMessageCodec {
         }
     }
 
-    private TokenDetails decodeTokenDetails(Map<String, Object> jsonMap) {
+    private TokenDetails decodeTokenDetails(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         final TokenDetails o = new TokenDetails();
         readValueFromJson(jsonMap, PlatformConstants.TxTokenDetails.token, v -> o.token = (String) v);
@@ -407,7 +410,7 @@ public class AblyMessageCodec extends StandardMessageCodec {
         return o;
     }
 
-    private Auth.TokenParams decodeTokenParams(Map<String, Object> jsonMap) {
+    private Auth.TokenParams decodeTokenParams(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         final Auth.TokenParams o = new Auth.TokenParams();
         readValueFromJson(jsonMap, PlatformConstants.TxTokenParams.capability, v -> o.capability = (String) v);
@@ -419,19 +422,19 @@ public class AblyMessageCodec extends StandardMessageCodec {
         return o;
     }
 
-    private Param[] decodeTransportParams(Map<String, String> jsonMap) {
+    private Param[] decodeTransportParams(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         // It's not possible to initialize the array here, because that way,
         // Params will have a (null, null) entry, so we need to initialize it later with `Params.set`
         Param[] transportParams = null;
-        for (String key : jsonMap.keySet()) {
+        for (Object key : jsonMap.keySet()) {
             // Params.set() creates new parms instance if o is null
-            transportParams = Param.set(transportParams, key, jsonMap.get(key));
+            transportParams = Param.set(transportParams, (String) key, (String) jsonMap.get(key));
         }
         return transportParams;
     }
 
-    private Auth.TokenRequest decodeTokenRequest(Map<String, Object> jsonMap) {
+    private Auth.TokenRequest decodeTokenRequest(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         final Auth.TokenRequest o = new Auth.TokenRequest();
         readValueFromJson(jsonMap, PlatformConstants.TxTokenRequest.keyName, v -> o.keyName = (String) v);
@@ -444,15 +447,18 @@ public class AblyMessageCodec extends StandardMessageCodec {
         return o;
     }
 
-    private ChannelOptions decodeRealtimeChannelOptions(Map<String, Object> jsonMap) {
+    private ChannelOptions decodeRealtimeChannelOptions(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         ChannelOptions options = new ChannelOptions();
-        options.cipherParams = decodeCipherParams((Map<String, Object>) jsonMap.get(PlatformConstants.TxRealtimeChannelOptions.cipherParams));
+        options.cipherParams = decodeCipherParams((Map<?, ?>) jsonMap.get(PlatformConstants.TxRealtimeChannelOptions.cipherParams));
         if (options.cipherParams != null) {
             options.encrypted = true;
         }
-        options.params = (Map<String, String>) jsonMap.get(PlatformConstants.TxRealtimeChannelOptions.params);
-        final ArrayList<String> modes = (ArrayList<String>) jsonMap.get(PlatformConstants.TxRealtimeChannelOptions.modes);
+        // Dart's RealtimeChannelOptions supplies Map<String, String>; the codec erases its type arguments.
+        @SuppressWarnings("unchecked")
+        Map<String, String> params = (Map<String, String>) jsonMap.get(PlatformConstants.TxRealtimeChannelOptions.params);
+        options.params = params;
+        final ArrayList<?> modes = (ArrayList<?>) jsonMap.get(PlatformConstants.TxRealtimeChannelOptions.modes);
         if (modes != null && modes.size() > 0) {
             options.modes = createChannelModesArray(modes);
         }
@@ -471,16 +477,16 @@ public class AblyMessageCodec extends StandardMessageCodec {
         return jsonMap;
     }
 
-    private Crypto.CipherParams decodeCipherParams(@Nullable Map<String, Object> cipherParamsDictionary) {
+    private Crypto.CipherParams decodeCipherParams(@Nullable Map<?, ?> cipherParamsDictionary) {
         if (cipherParamsDictionary == null) return null;
         final Integer cipherParamsHandle = (Integer) cipherParamsDictionary.get(PlatformConstants.TxCipherParams.androidHandle);
         return cipherParamsStorage.from(cipherParamsHandle);
     }
 
-    private ChannelMode[] createChannelModesArray(ArrayList<String> modesString) {
+    private ChannelMode[] createChannelModesArray(ArrayList<?> modesString) {
         ChannelMode[] modes = new ChannelMode[modesString.size()];
         for (int i = 0; i < modesString.size(); i++) {
-            modes[i] = decodeChannelOptionsMode(modesString.get(i));
+            modes[i] = decodeChannelOptionsMode((String) modesString.get(i));
         }
         return modes;
     }
@@ -500,7 +506,7 @@ public class AblyMessageCodec extends StandardMessageCodec {
         }
     }
 
-    private Param[] decodeRealtimeHistoryParams(Map<String, Object> jsonMap) {
+    private Param[] decodeRealtimeHistoryParams(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         Param[] params = new Param[jsonMap.size()];
         int index = 0;
@@ -527,7 +533,7 @@ public class AblyMessageCodec extends StandardMessageCodec {
         return params;
     }
 
-    private Param[] decodeRealtimePresenceParams(Map<String, Object> jsonMap) {
+    private Param[] decodeRealtimePresenceParams(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         Param[] params = new Param[jsonMap.size()];
         int index = 0;
@@ -551,12 +557,12 @@ public class AblyMessageCodec extends StandardMessageCodec {
         return (json == null) ? messageData : json;
     }
 
-    private Object decodeChannelMessageData(Map<String, Object> jsonMap) {
+    private Object decodeChannelMessageData(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         return decodeMessageData(jsonMap.get(PlatformConstants.TxMessage.data));
     }
 
-    private MessageExtras decodeChannelMessageExtras(Map<String, Object> jsonMap) {
+    private MessageExtras decodeChannelMessageExtras(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         Object extras = jsonMap.get(PlatformConstants.TxMessageExtras.extras);
         // extras received from dart side could be a nested map with dynamic value types
@@ -565,7 +571,7 @@ public class AblyMessageCodec extends StandardMessageCodec {
         return new MessageExtras(gson.fromJson(extrasJson, JsonObject.class));
     }
 
-    private Message decodeChannelMessage(Map<String, Object> jsonMap) {
+    private Message decodeChannelMessage(Map<?, ?> jsonMap) {
         if (jsonMap == null) return null;
         final Message o = new Message();
         readValueFromJson(jsonMap, PlatformConstants.TxMessage.id, v -> o.id = (String) v);
@@ -581,7 +587,7 @@ public class AblyMessageCodec extends StandardMessageCodec {
 //=====================HANDLING WRITE============================
 //===============================================================
 
-    private Map<String, Object> encodeAblyFlutterMessage(AblyFlutterMessage c) {
+    private Map<String, Object> encodeAblyFlutterMessage(AblyFlutterMessage<?> c) {
         if (c == null) return null;
         HashMap<String, Object> jsonMap = new HashMap<>();
         writeValueToJson(jsonMap, PlatformConstants.TxAblyMessage.registrationHandle, c.handle);
@@ -735,7 +741,7 @@ public class AblyMessageCodec extends StandardMessageCodec {
         }
     }
 
-    private Map<String, Object> encodePaginatedResult(AsyncPaginatedResult<Object> c) {
+    private Map<String, Object> encodePaginatedResult(AsyncPaginatedResult<?> c) {
         if (c == null) return null;
         HashMap<String, Object> jsonMap = new HashMap<>();
         Object[] items = c.items();
@@ -745,7 +751,7 @@ public class AblyMessageCodec extends StandardMessageCodec {
             if (type != null && pair != null) {
                 ArrayList<Map<String, Object>> list = new ArrayList<>(items.length);
                 for (Object item : items) {
-                    list.add((Map<String, Object>) pair.encode(item));
+                    list.add(pair.encode(item));
                 }
                 writeValueToJson(
                         jsonMap,
