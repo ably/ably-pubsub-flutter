@@ -2,6 +2,8 @@ package io.ably.flutter.plugin;
 
 import androidx.annotation.NonNull;
 
+import java.util.Map;
+
 public class AblyFlutterMessage<T> {
     final Long handle;
     final T message;
@@ -12,6 +14,10 @@ public class AblyFlutterMessage<T> {
         }
         this.handle = handle;
         this.message = message;
+    }
+
+    Object getMessageValue(String key) {
+        return ((Map<?, ?>) message).get(key);
     }
 
     @NonNull

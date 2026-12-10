@@ -14,7 +14,7 @@ import io.ably.pubsub.util.Crypto;
  */
 public class CipherParamsStorage {
   private Integer _nextHandle = 1;
-  HashMap<Integer, Crypto.CipherParams> cipherParamsByHandle = new HashMap();
+  HashMap<Integer, Crypto.CipherParams> cipherParamsByHandle = new HashMap<>();
 
   /**
    * Store a cipherParams for as long as the CipherParamsStorage instance exists.

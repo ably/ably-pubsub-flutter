@@ -5,7 +5,6 @@ import android.os.Looper;
 
 import androidx.annotation.NonNull;
 
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -25,12 +24,12 @@ class AuthMethodHandler {
     }
 
     void authorize(@NonNull MethodCall methodCall, @NonNull MethodChannel.Result result) {
-        final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage) methodCall.arguments;
+        final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) methodCall.arguments;
         final Auth.TokenParams tokenParams =
-                (Auth.TokenParams) ablyMessage.message.get(PlatformConstants.TxTransportKeys.params);
+                (Auth.TokenParams) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.params);
 
         final Auth.AuthOptions options =
-                (Auth.AuthOptions) ablyMessage.message.get(PlatformConstants.TxTransportKeys.options);
+                (Auth.AuthOptions) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.options);
 
         executor.execute(() -> {
             try {
@@ -44,17 +43,17 @@ class AuthMethodHandler {
 
     }
 
-    private Auth getAuth(AblyFlutterMessage<Map<String, Object>> ablyMessage) {
+    private Auth getAuth(AblyFlutterMessage<?> ablyMessage) {
         return instanceStore.getRealtime(ablyMessage.handle).auth;
     }
 
     void requestToken(@NonNull MethodCall methodCall, @NonNull MethodChannel.Result result) {
-        final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage) methodCall.arguments;
+        final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) methodCall.arguments;
         final Auth.TokenParams tokenParams =
-                (Auth.TokenParams) ablyMessage.message.get(PlatformConstants.TxTransportKeys.params);
+                (Auth.TokenParams) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.params);
 
         final Auth.AuthOptions options =
-                (Auth.AuthOptions) ablyMessage.message.get(PlatformConstants.TxTransportKeys.options);
+                (Auth.AuthOptions) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.options);
 
         executor.execute(() -> {
             try {
@@ -68,12 +67,12 @@ class AuthMethodHandler {
     }
 
     void createTokenRequest(@NonNull MethodCall methodCall, @NonNull MethodChannel.Result result) {
-        final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage) methodCall.arguments;
+        final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) methodCall.arguments;
         final Auth.TokenParams tokenParams =
-                (Auth.TokenParams) ablyMessage.message.get(PlatformConstants.TxTransportKeys.params);
+                (Auth.TokenParams) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.params);
 
         final Auth.AuthOptions options =
-                (Auth.AuthOptions) ablyMessage.message.get(PlatformConstants.TxTransportKeys.options);
+                (Auth.AuthOptions) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.options);
 
         executor.execute(() -> {
             try {
@@ -87,7 +86,7 @@ class AuthMethodHandler {
     }
 
     public void clientId(MethodCall methodCall, MethodChannel.Result result) {
-        String clientId = getAuth((AblyFlutterMessage) methodCall.arguments).clientId;
+        String clientId = getAuth((AblyFlutterMessage<?>) methodCall.arguments).clientId;
         result.success(clientId);
     }
 }

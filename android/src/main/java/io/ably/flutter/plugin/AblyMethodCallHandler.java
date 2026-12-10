@@ -189,9 +189,9 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void getRealtimePresence(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String,Object>> ablyMessage = (AblyFlutterMessage<Map<String,Object>>) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
-    Param[] params = (Param[]) ablyMessage.message.get(PlatformConstants.TxTransportKeys.params);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
+    Param[] params = (Param[]) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.params);
     if (params == null) {
       params = new Param[0];
     }
@@ -210,9 +210,9 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void getRealtimePresenceHistory(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String,Object>> ablyMessage = (AblyFlutterMessage<Map<String,Object>>) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
-    Param[] params = (Param[]) ablyMessage.message.get(PlatformConstants.TxTransportKeys.params);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
+    Param[] params = (Param[]) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.params);
     if (params == null) {
       params = new Param[0];
     }
@@ -224,10 +224,10 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void enterRealtimePresence(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String,Object>> ablyMessage = (AblyFlutterMessage<Map<String,Object>>) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
-    final String clientId = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.clientId);
-    final Object data = ablyMessage.message.get(PlatformConstants.TxTransportKeys.data);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
+    final String clientId = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.clientId);
+    final Object data = ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.data);
     final Presence presence = instanceStore
             .getRealtime(ablyMessage.handle)
             .channels
@@ -241,10 +241,10 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void updateRealtimePresence(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String,Object>> ablyMessage = (AblyFlutterMessage<Map<String,Object>>) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
-    final String clientId = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.clientId);
-    final Object data = ablyMessage.message.get(PlatformConstants.TxTransportKeys.data);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
+    final String clientId = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.clientId);
+    final Object data = ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.data);
     final Presence presence = instanceStore
             .getRealtime(ablyMessage.handle)
             .channels
@@ -262,10 +262,10 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void leaveRealtimePresence(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String,Object>> ablyMessage = (AblyFlutterMessage<Map<String,Object>>) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
-    final String clientId = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.clientId);
-    final Object data = ablyMessage.message.get(PlatformConstants.TxTransportKeys.data);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
+    final String clientId = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.clientId);
+    final Object data = ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.data);
     final Presence presence = instanceStore
             .getRealtime(ablyMessage.handle)
             .channels
@@ -283,8 +283,8 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void createRealtime(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String,Object>> ablyMessage = (AblyFlutterMessage<Map<String,Object>>) call.arguments;
-    final PlatformClientOptions clientOptions = (PlatformClientOptions) ablyMessage.message.get(PlatformConstants.TxTransportKeys.options);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final PlatformClientOptions clientOptions = (PlatformClientOptions) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.options);
     try {
       final AblyInstanceStore.ClientHandle clientHandle = instanceStore.reserveClientHandle();
       if (clientOptions.hasAuthCallback) {
@@ -332,7 +332,7 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void connectRealtime(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage ablyMessage = (AblyFlutterMessage) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     instanceStore.getRealtime(ablyMessage.handle).connect();
     result.success(null);
   }
@@ -340,10 +340,10 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   private void attachRealtimeChannel(
       @NonNull MethodCall call, @NonNull MethodChannel.Result result
   ) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage<Map<String, Object>>) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
 
     try {
-      final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
+      final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
       instanceStore
               .getRealtime(ablyMessage.handle)
               .channels
@@ -357,9 +357,9 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   private void detachRealtimeChannel(
       @NonNull MethodCall call, @NonNull MethodChannel.Result result
   ) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage<Map<String, Object>>) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     try {
-      final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
+      final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
       instanceStore
               .getRealtime(ablyMessage.handle)
               .channels
@@ -373,10 +373,10 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   private void setRealtimeChannelOptions(
       @NonNull MethodCall call, @NonNull MethodChannel.Result result
   ) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage<Map<String, Object>>) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     try {
-      final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
-      final ChannelOptions channelOptions = (ChannelOptions) ablyMessage.message.get(PlatformConstants.TxTransportKeys.options);
+      final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
+      final ChannelOptions channelOptions = (ChannelOptions) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.options);
       instanceStore
               .getRealtime(ablyMessage.handle)
               .channels
@@ -391,15 +391,15 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   private void publishRealtimeChannelMessage(
       @NonNull MethodCall call, @NonNull MethodChannel.Result result
   ) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage<Map<String, Object>>) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     try {
-      final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
+      final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
       final Channel channel = instanceStore
               .getRealtime(ablyMessage.handle)
               .channels
               .get(channelName);
 
-      final ArrayList<Message> channelMessages = (ArrayList<Message>) ablyMessage.message.get(PlatformConstants.TxTransportKeys.messages);
+      final ArrayList<?> channelMessages = (ArrayList<?>) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.messages);
       if (channelMessages == null) {
         result.error("Messages cannot be null", null, null);
         return;
@@ -413,8 +413,8 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void releaseRealtimeChannel(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage<Map<String, Object>>) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
     final PubSubRealtimeClient realtime = instanceStore.getRealtime(ablyMessage.handle);
     if (realtime == null) {
       result.error("release_error", "No Ably client with handle " + ablyMessage.handle, null);
@@ -431,7 +431,7 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
     private void realtimeTime(@NonNull MethodCall methodCall, @NonNull MethodChannel.Result result) {
-        final AblyFlutterMessage ablyMessage = (AblyFlutterMessage) methodCall.arguments;
+        final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) methodCall.arguments;
         time(result, instanceStore.getRealtime(ablyMessage.handle));
     }
 
@@ -457,9 +457,9 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
     }
 
     private void getRealtimeHistory(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-      final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
-    Param[] params = (Param[]) ablyMessage.message.get(PlatformConstants.TxTransportKeys.params);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
+    Param[] params = (Param[]) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.params);
     if (params == null) {
       params = new Param[0];
     }
@@ -470,13 +470,13 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void closeRealtime(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage ablyMessage = (AblyFlutterMessage) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     instanceStore.getRealtime(ablyMessage.handle).close();
     result.success(null);
   }
 
   private void pushActivate(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage ablyMessage = (AblyFlutterMessage) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     try {
       PushActivationEventHandlers.getInstance().setResultForActivate(result);
       instanceStore.getPush(ablyMessage.handle).activate();
@@ -486,7 +486,7 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void pushDeactivate(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage ablyMessage = (AblyFlutterMessage) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     try {
       PushActivationEventHandlers.getInstance().setResultForDeactivate(result);
       instanceStore.getPush(ablyMessage.handle).deactivate();
@@ -496,7 +496,7 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void pushReset(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage ablyMessage = (AblyFlutterMessage) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     try {
       instanceStore.getPush(ablyMessage.handle)
               .getActivationContext()
@@ -507,37 +507,37 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void pushSubscribeDevice(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
     instanceStore.getPushChannel(ablyMessage.handle, channelName)
         .subscribeDeviceAsync(handleCompletionWithListener(result));
   }
 
   private void pushUnsubscribeDevice(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
     instanceStore.getPushChannel(ablyMessage.handle, channelName)
         .unsubscribeDeviceAsync(handleCompletionWithListener(result));
   }
 
   private void pushSubscribeClient(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
     instanceStore.getPushChannel(ablyMessage.handle, channelName)
         .subscribeClientAsync(handleCompletionWithListener(result));
   }
 
   private void pushUnsubscribeClient(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
     instanceStore.getPushChannel(ablyMessage.handle, channelName)
         .unsubscribeClientAsync(handleCompletionWithListener(result));
   }
 
   private void pushListSubscriptions(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage) call.arguments;
-    final String channelName = (String) ablyMessage.message.get(PlatformConstants.TxTransportKeys.channelName);
-    final Map<String, Object> paramsMap = (Map<String, Object>) ablyMessage.message.get(PlatformConstants.TxTransportKeys.params);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String channelName = (String) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.channelName);
+    final Map<?, ?> paramsMap = (Map<?, ?>) ablyMessage.getMessageValue(PlatformConstants.TxTransportKeys.params);
     instanceStore
             .getPushChannel(ablyMessage.handle, channelName)
             .listSubscriptionsAsync(
@@ -546,14 +546,14 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
             );
   }
 
-  private Param[] createParamsArrayFromMap(@Nullable Map<String, Object> paramsMap) {
+  private Param[] createParamsArrayFromMap(@Nullable Map<?, ?> paramsMap) {
     if (paramsMap == null) {
       return new Param[0];
     }
     Param[] params = new Param[paramsMap.size()];
     int paramsSize = 0;
-    for (Map.Entry<String, Object> entry : paramsMap.entrySet()) {
-      Param param = new Param(entry.getKey(), entry.getValue());
+    for (Map.Entry<?, ?> entry : paramsMap.entrySet()) {
+      Param param = new Param((String) entry.getKey(), entry.getValue());
       params[paramsSize] = param;
       paramsSize += 1;
     }
@@ -561,7 +561,7 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void pushDevice(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage ablyMessage = (AblyFlutterMessage) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     try {
       PubSubRealtimeClient realtime = instanceStore.getRealtime(ablyMessage.handle);
       if (realtime != null) {
@@ -585,23 +585,23 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void getNextPage(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage ablyMessage = (AblyFlutterMessage) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     instanceStore
             .getPaginatedResult(ablyMessage.handle)
             .next(this.paginatedResponseHandler(result, ablyMessage.handle.intValue()));
   }
 
   private void getFirstPage(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage ablyMessage = (AblyFlutterMessage) call.arguments;
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
     instanceStore
             .getPaginatedResult(ablyMessage.handle)
             .first(this.paginatedResponseHandler(result, ablyMessage.handle.intValue()));
   }
 
   private void cryptoGetParams(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage<Map<String, Object>>) call.arguments;
-    final String algorithm = (String) ablyMessage.message.get(PlatformConstants.TxCryptoGetParams.algorithm);
-    final byte[] keyData = getKeyData(ablyMessage.message.get(PlatformConstants.TxCryptoGetParams.key));
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final String algorithm = (String) ablyMessage.getMessageValue(PlatformConstants.TxCryptoGetParams.algorithm);
+    final byte[] keyData = getKeyData(ablyMessage.getMessageValue(PlatformConstants.TxCryptoGetParams.key));
     if (keyData == null) {
       result.error("40000", "A key must be set for encryption, being either a base64 encoded key, or a byte array.", null);
       return;
@@ -628,8 +628,8 @@ public class AblyMethodCallHandler implements MethodChannel.MethodCallHandler {
   }
 
   private void cryptoGenerateRandomKey(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
-    final AblyFlutterMessage<Map<String, Object>> ablyMessage = (AblyFlutterMessage<Map<String, Object>>) call.arguments;
-    final Integer keyLength = (Integer) ablyMessage.message.get(PlatformConstants.TxCryptoGenerateRandomKey.keyLength);
+    final AblyFlutterMessage<?> ablyMessage = (AblyFlutterMessage<?>) call.arguments;
+    final Integer keyLength = (Integer) ablyMessage.getMessageValue(PlatformConstants.TxCryptoGenerateRandomKey.keyLength);
     result.success(Crypto.generateRandomKey(keyLength));
   }
 
